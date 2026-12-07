@@ -11,20 +11,22 @@ const UA = { 'User-Agent': 'profile-stats-bot' };
 
 mkdirSync(out, { recursive: true });
 
+// Canonical portfolio tokens (portfolio/src/index.css + DESIGN.md).
 const PALETTES = {
   dark: {
-    bg: '#0B0E16', card: '#11182B', border: '#232C4A', title: '#F8FAFC',
-    accent: '#2C3EE5', accentText: '#7C8CF8', value: '#F8FAFC',
-    label: '#94A3B8', track: '#1E2A4A',
+    bg: '#070B1C', card: '#0C1124', border: 'rgba(255,255,255,0.14)', title: '#F1F5F9',
+    accent: '#2C3EE5', accentText: '#6D8BF7', value: '#F1F5F9',
+    label: '#94A3B8', track: '#1C253C',
   },
   light: {
-    bg: '#F8FAFF', card: '#FFFFFF', border: '#DDE2F5', title: '#10163B',
-    accent: '#2C3EE5', accentText: '#3B4FE0', value: '#1E293B',
-    label: '#64748B', track: '#E5E9FB',
+    bg: '#FFFFFF', card: '#FFFFFF', border: 'rgba(0,0,0,0.14)', title: '#0F172A',
+    accent: '#2C3EE5', accentText: '#435EF1', value: '#334155',
+    label: '#475569', track: '#E2E8F0',
   },
 };
 
 const CARD_W = 500;
+const FONT_MONO = 'JetBrains Mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
 
 function escapeXml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -34,45 +36,45 @@ function shell(title, body, theme, h) {
   const p = PALETTES[theme];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${h}" viewBox="0 0 ${CARD_W} ${h}" role="img" aria-label="${title}">
 <rect width="${CARD_W}" height="${h}" rx="14" fill="${p.bg}"/>
-<rect x="1" y="1" width="${CARD_W - 2}" height="${h - 2}" rx="13" fill="${p.card}" stroke="${p.border}" stroke-width="1.5"/>
-<text x="24" y="32" fill="${p.title}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" letter-spacing="0.5">${title}</text>
+<rect x="1" y="1" width="${CARD_W - 2}" height="${h - 2}" rx="13" fill="${p.card}" stroke="${p.border}" stroke-width="1"/>
+<text x="24" y="32" fill="${p.title}" font-family="${FONT_MONO}" font-size="15" font-weight="700" letter-spacing="0.5">${title}</text>
 <line x1="24" y1="46" x2="${CARD_W - 24}" y2="46" stroke="${p.border}" stroke-width="1"/>
 ${body}
 </svg>`;
 }
 
-function statTile(x, value, label, theme) {
+function statTile(x, y, value, label, theme, valueSize = 24) {
   const p = PALETTES[theme];
   return `<g>
-<text x="${x}" y="118" fill="${p.accent}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="24" font-weight="700">${value}</text>
-<text x="${x}" y="140" fill="${p.label}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" letter-spacing="1.5">${label}</text>
+<text x="${x}" y="${y}" fill="${p.accentText}" font-family="${FONT_MONO}" font-size="${valueSize}" font-weight="700">${value}</text>
+<text x="${x}" y="${y + 24}" fill="${p.label}" font-family="${FONT_MONO}" font-size="11" letter-spacing="1.5">${label}</text>
 </g>`;
 }
 
 function renderOverviewSvg(u, theme) {
   const name = escapeXml(u.name || u.login);
   const html =
-    statTile(42, u.totalStars.toLocaleString('en-US'), 'TOTAL STARS', theme) +
-    statTile(164, u.publicRepos.toLocaleString('en-US'), 'REPOSITORIES', theme) +
-    statTile(286, u.followers.toLocaleString('en-US'), 'FOLLOWERS', theme) +
-    statTile(408, u.following.toLocaleString('en-US'), 'FOLLOWING', theme);
-  return shell(`${name}'s GitHub Stats`, html, theme, 170);
+    statTile(42, 116, u.totalStars.toLocaleString('en-US'), 'TOTAL STARS', theme, 30) +
+    statTile(272, 116, u.publicRepos.toLocaleString('en-US'), 'REPOSITORIES', theme) +
+    statTile(42, 232, u.followers.toLocaleString('en-US'), 'FOLLOWERS', theme) +
+    statTile(272, 232, u.following.toLocaleString('en-US'), 'FOLLOWING', theme);
+  return shell(`${name}'s GitHub Stats`, html, theme, 300);
 }
 
 function langRow(y, lang, pct, theme) {
   const p = PALETTES[theme];
-  const barW = Math.max(24, Math.round(300 * pct));
+  const barW = pct > 0 ? Math.max(1, Math.round(300 * pct)) : 0;
   return `<g>
-<text x="24" y="${y - 6}" fill="${p.label}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">${escapeXml(lang.name)}</text>
+<text x="24" y="${y - 6}" fill="${p.label}" font-family="${FONT_MONO}" font-size="12">${escapeXml(lang.name)}</text>
 <rect x="24" y="${y}" width="300" height="8" rx="4" fill="${p.track}"/>
 <rect x="24" y="${y}" width="${barW}" height="8" rx="4" fill="${p.accent}"/>
-<text x="334" y="${y - 2}" fill="${p.label}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">${Math.round(pct * 100)}%</text>
+<text x="334" y="${y - 2}" fill="${p.label}" font-family="${FONT_MONO}" font-size="12">${Math.round(pct * 100)}%</text>
 </g>`;
 }
 
 function renderLangsSvg(langs, theme) {
   const rows = langs.slice(0, 8);
-  const total = rows.reduce((s, l) => s + l.bytes, 0);
+  const total = langs.reduce((s, l) => s + l.bytes, 0);
   const body = rows.map((l, i) => langRow(72 + i * 22, l, total > 0 ? l.bytes / total : 0, theme)).join('\n');
   return shell('Top Languages', body, theme, 62 + rows.length * 22 + 10);
 }
@@ -128,12 +130,12 @@ function computeStreak(days) {
 function renderStreakSvg(stats, label, theme) {
   const p = PALETTES[theme];
   const body = `<g>
-<text x="24" y="110" fill="${p.accentText}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" letter-spacing="1.5">CURRENT STREAK</text>
-<text x="24" y="146" fill="${p.value}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="34" font-weight="700">${stats.current} day${stats.current === 1 ? '' : 's'}</text>
+<text x="24" y="110" fill="${p.accentText}" font-family="${FONT_MONO}" font-size="11" letter-spacing="1.5">CURRENT STREAK</text>
+<text x="24" y="146" fill="${p.value}" font-family="${FONT_MONO}" font-size="34" font-weight="700">${stats.current} day${stats.current === 1 ? '' : 's'}</text>
 <line x1="${CARD_W / 2}" y1="62" x2="${CARD_W / 2}" y2="150" stroke="${p.border}" stroke-width="1"/>
-<text x="${CARD_W / 2 + 24}" y="110" fill="${p.accentText}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" letter-spacing="1.5">TOTAL CONTRIBUTIONS</text>
-<text x="${CARD_W / 2 + 24}" y="146" fill="${p.value}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="34" font-weight="700">${stats.total.toLocaleString('en-US')}</text>
-<text x="24" y="165" fill="${p.label}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">longest streak: ${stats.longest} day${stats.longest === 1 ? '' : 's'}</text>
+<text x="${CARD_W / 2 + 24}" y="110" fill="${p.accentText}" font-family="${FONT_MONO}" font-size="11" letter-spacing="1.5">TOTAL CONTRIBUTIONS</text>
+<text x="${CARD_W / 2 + 24}" y="146" fill="${p.value}" font-family="${FONT_MONO}" font-size="34" font-weight="700">${stats.total.toLocaleString('en-US')}</text>
+<text x="24" y="165" fill="${p.label}" font-family="${FONT_MONO}" font-size="11">longest streak: ${stats.longest} day${stats.longest === 1 ? '' : 's'}</text>
 </g>`;
   return shell(`${escapeXml(label)}'s Contribution Streak`, body, theme, 185);
 }

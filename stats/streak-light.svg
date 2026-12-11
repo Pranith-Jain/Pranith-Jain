@@ -8,7 +8,7 @@
 <text x="24" y="146" fill="#334155" font-family="JetBrains Mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="34" font-weight="700">113 days</text>
 <line x1="250" y1="62" x2="250" y2="150" stroke="rgba(0,0,0,0.14)" stroke-width="1"/>
 <text x="274" y="110" fill="#435EF1" font-family="JetBrains Mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" letter-spacing="1.5">TOTAL CONTRIBUTIONS</text>
-<text x="274" y="146" fill="#334155" font-family="JetBrains Mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="34" font-weight="700">967</text>
+<text x="274" y="146" fill="#334155" font-family="JetBrains Mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="34" font-weight="700">969</text>
 <text x="24" y="165" fill="#475569" font-family="JetBrains Mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">longest streak: 113 days</text>
 </g>
 </svg>
